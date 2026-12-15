@@ -1,0 +1,378 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.78in,top=0.80in,bottom=0.80in]{geometry}
+\usepackage{setspace}
+\singlespacing
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{hyperref}
+
+\graphicspath{{docs/figures/}{figures/}}
+
+% Brand Palette (Clinical Slate & Indigo / Emerald)
+\definecolor{CareNavy}{HTML}{0F172A}
+\definecolor{CareIndigo}{HTML}{4338CA}
+\definecolor{CareIndigoLight}{HTML}{EEF2FF}
+\definecolor{CareEmerald}{HTML}{047857}
+\definecolor{CareEmeraldLight}{HTML}{ECFDF5}
+\definecolor{CareAmber}{HTML}{B45309}
+\definecolor{CareAmberLight}{HTML}{FFFBEB}
+\definecolor{CareSlate}{HTML}{475569}
+\definecolor{CareBorder}{HTML}{CBD5E1}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=CareIndigo,
+  urlcolor=CareIndigo,
+  pdftitle={CareFlow: Hospital Demand and Capacity Intelligence - MediQuest AI 2027 Proposal},
+}
+
+\titleformat{\section}{\large\bfseries\color{CareNavy}}{}{0em}{}[\vspace{2pt}{\color{CareIndigo}\titlerule[1pt]}]
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titleformat{\subsection}{\normalsize\bfseries\color{CareIndigo}}{}{0em}{}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.4em,itemsep=2pt,topsep=2pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{CareSlate}\textbf{CareFlow} --- Hospital Demand and Capacity Intelligence}
+\fancyhead[R]{\footnotesize\color{CareSlate}MediQuest AI 2027 (Challenge 3)}
+\fancyfoot[C]{\footnotesize\color{CareSlate}Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\begin{document}
+
+% ==============================================================================
+% A. TITLE PAGE
+% ==============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{0.3cm}
+
+{\color{CareIndigo}\rule{\linewidth}{3pt}}
+\vspace{0.45cm}
+
+{\footnotesize\bfseries\color{CareIndigo} MEDIQUEST AI 2027 \quad|\quad AI ACADEMY $\times$ VATTIKUTI FOUNDATION \quad|\quad CHALLENGE 3 PROPOSAL}
+\vspace{0.3cm}
+
+{\Huge\bfseries\color{CareNavy} CareFlow: Hospital Demand and\\[4pt] Capacity Intelligence\par}
+\vspace{0.25cm}
+{\large\color{CareSlate} Prescriptive Operations Research Under Uncertainty: Hierarchical Quantile Forecasting, Erlang-C Queueing, Two-Stage LOS Bed Flow, and OR-Tools MILP Optimization\par}
+
+\vspace{0.5cm}
+{\color{CareBorder}\rule{\linewidth}{0.8pt}}
+\vspace{0.45cm}
+
+\begin{tcolorbox}[colback=CareIndigoLight,colframe=CareIndigo,boxrule=0.8pt,arc=4pt,left=12pt,right=12pt,top=10pt,bottom=10pt]
+\textbf{\color{CareNavy}A. Title Page Details (Submission Metadata)}\\[6pt]
+\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\textbf{Challenge Track:} & Challenge 3 --- CareFlow: Hospital Demand and Capacity Intelligence \\
+\textbf{Team Name:} & \textcolor{CareAmber}{\textit{[Insert Team Name]}} \\
+\textbf{Entry Route:} & \textcolor{CareAmber}{\textit{[Insert Entry Route, e.g., Student / Open / Healthcare Track]}} \\
+\textbf{Team Members:} &
+\textcolor{CareAmber}{\textit{[Member 1 Name --- College / Institution --- Role]}}\\
+& \textcolor{CareAmber}{\textit{[Member 2 Name --- College / Institution --- Role]}}\\
+& \textcolor{CareAmber}{\textit{[Member 3 Name --- College / Institution --- Role]}} \\
+\textbf{Target Submission:} & Proposal Submission (Dec 2026) $\rightarrow$ Final Build Deadline: 25 January 2027 \\
+\end{tabularx}
+\end{tcolorbox}
+
+\vspace{0.5cm}
+
+\begin{tcolorbox}[colback=CareEmeraldLight,colframe=CareEmerald,boxrule=0.8pt,arc=4pt,left=12pt,right=12pt,top=10pt,bottom=10pt]
+\textbf{\color{CareEmerald}Working Prototype \& Compliance Summary}
+\begin{itemize}
+  \item \textbf{Core AI Scope:} Demand forecasting (Total $\rightarrow$ Department $\rightarrow$ IDSP Ailment) and forecast-driven operational decision support only. \textbf{Zero clinical diagnosis, triage, or prescribing.}
+  \item \textbf{Data Privacy \& Grounding:} Zero real patient data. Combines live \& historical Open-Meteo weather/AQI (CC BY 4.0) and NCDC IDSP Week 25 outbreak taxonomy with an IDSP-structured synthetic hospital operations layer calibrated to NITI Aayog and UP CAG public audits, plus a strict zero-PII CSV upload guardrail.
+  \item \textbf{Measured Backtest Impact:} Across 30 historical surge days, CareFlow + OR-Tools MILP reduced simulated peak OPD wait by \textbf{87.2\%} (40.8 min $\rightarrow$ 5.2 min) and eliminated ward bed overflow days (\textbf{24/30 $\rightarrow$ 0/30}).
+\end{itemize}
+\end{tcolorbox}
+
+\vfill
+\begin{center}
+\footnotesize\color{CareSlate}
+Prepared using 11-point single-spaced formatting per MediQuest AI 2027 Proposal Guidelines.\\
+Yellow italicized fields on this page indicate team placeholders to complete prior to final PDF upload.
+\end{center}
+\end{titlepage}
+\pagenumbering{arabic}
+\setcounter{page}{2}
+
+% ==============================================================================
+% B. SUMMARY
+% ==============================================================================
+\section*{B. Summary}
+Hospitals face recurring demand volatility across outpatient departments (OPD) and inpatient wards, where seasonal, environmental, and infectious surges cause long clinic queues, overcrowded isolation wards, and reactive staffing shifts. CareFlow transforms hospital planning from static thresholds into \textbf{Prescriptive Operations Research under Uncertainty}.
+
+CareFlow forecasts patient arrivals coherently across a clinical hierarchy (\textit{Total Hospital $\rightarrow$ Department $\rightarrow$ IDSP Ailment}) using \textbf{LightGBM Quantile Regression} ($\alpha \in \{0.10, 0.50, 0.80, 0.90\}$), \textbf{MinT-Shrink hierarchical reconciliation}, and \textbf{Conformalized Quantile Regression (CQR)}. Real Lucknow weather and air quality data (Open-Meteo historical + live 14-day forecast) paired with IDSP-structured syndromic leading indicators (S-form signals) drive 1--14 day forecasts, explained via \textbf{TreeSHAP} attributions.
+
+Forecasted demand feeds an \textbf{Erlang-C ($M/M/c$) queueing model} for OPD wait times and a \textbf{Two-Stage Length-of-Stay (LOS) bed-flow engine}. A \textbf{Google OR-Tools CBC Mixed-Integer Linear Program (MILP)} computes optimal extra OPD sessions, float-nurse deployments, and bed conversions as human-approvable \textbf{Action Cards}, alongside a \textbf{Constraint-Aware Scenario Copilot}. Built for hospital administrators and OPD managers, CareFlow performs strictly operational planning (no diagnosis or triage) and eliminates simulated surge bed overflows in historical backtesting.
+
+% ==============================================================================
+% C. PROBLEM AND USERS
+% ==============================================================================
+\section*{C. Problem and Users}
+\subsection*{Care Setting and Existing Workflow}
+District and secondary hospitals must continuously coordinate OPD consultation rooms, specialty doctors, inpatient beds, and nursing staff across shifting seasonal disease burdens. In typical workflows, administrators register daily attendance, inspect morning ward occupancy, and adjust rosters manually using backward-looking averages. When winter smog episodes or monsoon vector-borne outbreaks begin, OPD queues lengthen sharply on Monday mornings, while inpatient wards hit bottlenecks three to five days later as admitted patients occupy beds across multi-day stays.
+
+\subsection*{Who Is Affected}
+Hospital administrators and Medical Superintendents bear responsibility for preventing overcrowding without exceeding constrained budgets. OPD managers must schedule consultation sessions and cover unexpected doctor leave. Doctors and nursing staff experience acute workload spikes when utilization exceeds safe ratios, while patients face prolonged waiting times and delayed admissions.
+
+Published Indian healthcare audits underscore this strain. A NITI Aayog assessment of district hospitals reported an average bed occupancy rate of 57\%, yet identified 263 facilities operating above 80\% occupancy. A Comptroller and Auditor General (CAG) audit across six district hospitals in Uttar Pradesh documented a 57\% rise in OPD patient load between 2014--15 and 2018--19 alongside mounting doctor workloads. Likewise, NCDC India's IDSP Week 25 (2026) Outbreak Report logged 40 weekly district alerts dominated by Acute Diarrheal Disease/Gastroenteritis (15 alerts) and Dengue/Febrile clusters (14 alerts), confirming the need for ailment-specific surge preparation.
+
+\subsection*{Decisions Supported by CareFlow}
+CareFlow equips administrators and operations planners to answer four actionable questions:
+\begin{enumerate}
+  \item \textbf{Demand \& Tail Risk:} What are the median (\texttt{q50}) and 90th-percentile surge (\texttt{q90}) arrival volumes per department and ailment over the next 7--14 days?
+  \item \textbf{Root Cause:} Which environmental or syndromic indicators (AQI spikes, monsoon rainfall lags, IDSP S-form fever clusters) drive the predicted surge?
+  \item \textbf{Downstream Bottlenecks:} Which OPD clinics will breach wait-time targets and which wards will overflow days later given ailment admission probabilities and LOS distributions?
+  \item \textbf{Optimal Mitigation:} Which exact OPD sessions, float nurses, and bed conversions should administrators approve today to clear shortages at minimum cost?
+\end{enumerate}
+
+\subsection*{Stakeholder Understanding}
+Our design is grounded in NITI Aayog benchmarks, UP CAG audit findings, and NCDC IDSP reporting workflows. Before the 25 January build deadline, we will conduct structured walkthroughs with district hospital OPD coordinators and nursing superintendents to validate shift lead times, nurse-to-bed ratios, and approval-card clarity.
+
+% ==============================================================================
+% D. SOLUTION AND FEASIBILITY
+% ==============================================================================
+\section*{D. Solution and Feasibility}
+\subsection*{What the AI Predicts, Explains, and Optimizes}
+CareFlow integrates four mathematical components inside a live FastAPI + Next.js + Docker prototype:
+\begin{enumerate}
+  \item \textbf{Hierarchical Quantile Forecasting (\texttt{LightGBM + MinT-Shrink + CQR}):} Predicts 1--14 day arrivals across 10 coherent series (\texttt{Total}, \texttt{GenMed}, \texttt{Pediatrics}, \texttt{Ortho\_Trauma}, and six IDSP ailment clusters) using historical + live 14-day Open-Meteo weather/AQI feeds. MinT guarantees bottom-up additivity, while CQR calibrates \texttt{q90} surge bounds across all levels.
+  \item \textbf{TreeSHAP Explainability:} Extracts exact LightGBM feature contributions grouped into Syndromic Signals, Monsoon Rainfall/Humidity, Air Quality/Temperature, Calendar Cycles, and Momentum.
+  \item \textbf{Capacity Engine (\texttt{Erlang-C + Two-Stage LOS}):} Converts department arrival rates into peak-hour OPD wait times via $M/M/c$ Erlang-C queueing, and tracks 10-day ward cohorts across \texttt{General\_Ward}, \texttt{Fever\_Isolation}, \texttt{Pediatrics\_Ward}, and \texttt{ICU\_HDU}:
+  \[
+    \text{Bed Demand}_t = \text{Occupied}_t - \text{Discharges}_t + \sum_{a \in \text{Ailments}} \big(\text{Arrivals}_{a,t} \times P(\text{Admit}\mid a)\big)
+  \]
+  \item \textbf{OR-Tools MILP \& Scenario Copilot:} Solves a Mixed-Integer Linear Program choosing evening OPD sessions, float nurses, and convertible beds. A Constraint-Aware Scenario Copilot parses natural-language shocks (e.g., doctor leave, AQI spikes) into solver parameters and SHAP-grounded briefs, while admins can customize bed/doctor capacity or upload zero-PII aggregate CSVs.
+\end{enumerate}
+
+\subsection*{Why a Simpler Approach Is Not Enough}
+Static capacity alerts react only after wards fill. Single-series point forecasts fail when department totals contradict ailment predictions, and comparing raw arrivals to bed counts misses 3--5 day lagged ward crunches driven by multi-day Length-of-Stay.
+
+\subsection*{User Journey}
+An administrator opens the CareFlow dashboard, selects a 7- or 14-day horizon and \texttt{q90} surge risk mode, inspects hierarchical forecasts and Erlang-C/LOS bottlenecks, tests shocks in the Scenario Copilot, and clicks \textbf{Approve} on OR-Tools Action Cards (or exports the approved operational brief as JSON).
+
+% --- FIGURE 1: ARCHITECTURE SKETCH ---
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.35cm and 0.35cm,
+  box/.style={draw=CareBorder,rounded corners=4pt,fill=white,minimum height=1.22cm,text width=2.7cm,align=center,font=\scriptsize},
+  arr/.style={-{Stealth[length=5pt]},thick,color=CareIndigo}
+]
+\node[box,fill=CareIndigoLight,draw=CareIndigo] (data) {\textbf{\color{CareNavy}1. Exogenous \& IDSP}\\Open-Meteo Live 14d\\+ IDSP S-Form Leads\\(3--6d ahead)};
+\node[box,right=of data] (ml) {\textbf{\color{CareNavy}2. Hierarchical ML}\\LightGBM Quantiles\\MinT-Shrink + CQR\\TreeSHAP Drivers};
+\node[box,right=of ml] (cap) {\textbf{\color{CareNavy}3. Capacity Engine}\\Erlang-C ($M/M/c$) OPD\\Two-Stage LOS Cohorts\\(4 Wards, 10d LOS)};
+\node[box,right=of cap,fill=CareEmeraldLight,draw=CareEmerald] (opt) {\textbf{\color{CareEmerald}4. OR-Tools MILP}\\CBC Integer Solver\\OPD Sessions, Nurses\\\& Convertible Beds};
+\node[box,below=0.52cm of opt,fill=CareAmberLight,draw=CareAmber] (ui) {\textbf{\color{CareNavy}5. Admin Approval UI}\\Action Cards + Copilot\\CSV Setup \& Export\\Human-in-the-Loop};
+
+\draw[arr] (data) -- (ml);
+\draw[arr] (ml) -- (cap);
+\draw[arr] (cap) -- (opt);
+\draw[arr] (opt) -- (ui);
+\draw[arr,dashed] (ui.west) -| node[below,pos=0.28,yshift=-2pt,font=\tiny\color{CareSlate}] {What-If Constraints (\texttt{doctor\_delta}, \texttt{aqi\_override})} (ml.south);
+\end{tikzpicture}
+\caption{CareFlow end-to-end prescriptive operations research architecture.}
+\end{figure}
+
+% --- FIGURE 2: EXOGENOUS & IDSP LEAD SIGNAL ---
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{fig1_exogenous_syndromic.png}
+\caption{Real Open-Meteo Lucknow weather/AQI drivers (Panel A) and IDSP S-form syndromic signals leading hospital P-form febrile visits by 3--5 days (Panel B).}
+\end{figure}
+
+% --- FIGURE 3: FORECAST + SHAP ---
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{fig2_forecast_shap.png}
+\caption{14-day coherent MinT + CQR quantile forecast with \texttt{q10--q90} surge envelope (Panel A) and exact LightGBM TreeSHAP feature attribution on peak forecast day (Panel B).}
+\end{figure}
+
+% --- FIGURE 4: ERLANG-C + LOS BED FLOW ---
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{fig3_capacity_milp.png}
+\caption{Erlang-C peak OPD wait time reduction before vs. after OR-Tools MILP approval (Panel A) and Two-Stage LOS \texttt{ICU\_HDU} bed demand absorbed by float-nurse flex capacity (Panel B).}
+\end{figure}
+
+% --- BUILD PLAN TABLE ---
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Build Phase} & \textbf{Milestones Through Final Submission (25 January 2027)} \\
+\midrule
+\textbf{Completed (Dec 15)} & Open-Meteo historical (1,440d) + live 14d forecast feed, NCDC IDSP Week 25 taxonomy check, MinT+CQR LightGBM models, TreeSHAP, Erlang-C + LOS engine, OR-Tools MILP, FastAPI + Next.js dashboard, zero-PII CSV uploader, Docker packaging, and \texttt{pytest} suite. \\
+\textbf{Dec 16 -- Jan 10} & Stakeholder walkthroughs with district hospital planners; calibrate shift overtime \& nurse-ratio rules; deploy live cloud demo instance. \\
+\textbf{Jan 11 -- Jan 25} & Final stress-test audit, 3-minute demonstration video, and competition submission package. \\
+\bottomrule
+\end{tabularx}
+\caption{CareFlow implementation status and build plan to 25 January 2027.}
+\end{table}
+
+% ==============================================================================
+% E. DATA AND RESPONSIBLE AI
+% ==============================================================================
+\section*{E. Data and Responsible AI}
+\subsection*{Data Sources, Licenses, and Zero-PII Guarantee}
+CareFlow uses zero real patient records or personally identifiable information (PII). All environmental inputs originate from Open-Meteo (CC BY 4.0), outbreak categories are grounded in NCDC IDSP public bulletins, and hospital arrival/ward records are explicitly labelled synthetic data calibrated to NITI Aayog and UP CAG benchmarks (Table 2). Furthermore, our CSV ingestion API enforces an automated \textbf{zero-PII schema check} that rejects any file containing patient identifiers (\texttt{patient\_name}, \texttt{aadhaar}, \texttt{phone}, \texttt{dob}, \texttt{mrn}) with HTTP 400.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{4.5cm}p{2.4cm}X@{}}
+\toprule
+\textbf{Dataset / Source} & \textbf{License} & \textbf{Role \& Zero-PII Verification} \\
+\midrule
+Open-Meteo Historical \& Live 14d Forecast API (Lucknow) & CC BY 4.0 & 1,440 historical days (Jan 2023--Dec 2026) + live 14-day weather/PM2.5 $\rightarrow$ CPCB AQI forecast. Aggregate environmental signals only. \\
+NCDC India IDSP Weekly Outbreak Report (Week 25, 2026) & Government Publication & Validated Indian outbreak taxonomy (Gastroenteritis/ADD, Dengue/Febrile, ARI) \& weekly \texttt{S}/\texttt{P} surveillance logic. \\
+IDSP-Structured Synthetic Hospital Operations Layer & Apache 2.0 (Project Synthetic) & Synthetic daily S-form leads, P-form visits, and 10-day LOS cohorts. Generated mathematically; zero real patient data. \\
+NITI Aayog \& UP CAG Audits & Government Publication & Calibrated 256-bed scale (59.8\% mean occupancy, $>80\%$ surge stress) and OPD staffing ratios. \\
+\bottomrule
+\end{tabularx}
+\caption{Data provenance, licensing, and zero-PII verification.}
+\end{table}
+
+\subsection*{Baselines and Out-of-Sample Evaluation}
+On a strict chronological test split (final 15\% of dates across horizons 1--14 days), CareFlow Hierarchical CQR was benchmarked against \textbf{Seasonal Naive} and \textbf{Standard Flat LightGBM} (Table 3). CareFlow beats both baselines on \texttt{Pinball-90} surge loss across \textbf{every hierarchy level} (Total: 12.93, Department: 5.27, Ailment: 3.87) while achieving 86.1\%--95.0\% empirical P90 coverage.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Hierarchy Level} & \textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{WAPE} & \textbf{Pinball-90} & \textbf{P90 Cov.} \\
+\midrule
+Total Hospital & Seasonal Naive & 46.73 & 61.96 & 14.13\% & 25.84 & 48.7\% \\
+ & Standard Flat LightGBM & 45.67 & 60.80 & 13.81\% & 14.03 & 68.2\% \\
+ & \textbf{CareFlow Hierarchical CQR} & \textbf{43.61} & \textbf{59.51} & \textbf{13.19\%} & \textbf{12.93} & \textbf{95.0\%} \\
+\midrule
+Department Avg & Seasonal Naive & 23.11 & 33.74 & 20.97\% & 12.38 & 48.9\% \\
+ & Standard Flat LightGBM & 20.01 & 31.24 & 18.16\% & 6.05 & 77.1\% \\
+ & \textbf{CareFlow Hierarchical CQR} & \textbf{18.93} & \textbf{29.36} & \textbf{17.18\%} & \textbf{5.27} & \textbf{90.3\%} \\
+\midrule
+Ailment Avg & Seasonal Naive & 16.57 & 23.86 & 30.06\% & 8.69 & 49.1\% \\
+ & Standard Flat LightGBM & \textbf{12.81} & 19.09 & \textbf{23.24\%} & 4.13 & 80.6\% \\
+ & \textbf{CareFlow Hierarchical CQR} & 12.94 & \textbf{19.06} & 23.48\% & \textbf{3.87} & \textbf{86.1\%} \\
+\bottomrule
+\end{tabular}
+\caption{Chronological held-out test comparison across 1--14 day horizons and all three hierarchy levels.}
+\end{table}
+
+\subsection*{Human Oversight and Known Limits}
+Every OR-Tools Action Card requires explicit administrator approval in the UI before actioning; CareFlow never alters rosters autonomously or performs clinical triage. Known limits include reliance on synthetic attendance counts rather than live HIS logs and steady-state peak-hour Erlang-C approximations.
+
+% ==============================================================================
+% F. IMPACT AND BUSINESS CASE
+% ==============================================================================
+\section*{F. Impact and Business Case}
+\subsection*{Measured Benefit: 30-Day Historical Surge Backtest}
+Across the 30 highest-demand surge days in the held-out test window, comparing static baseline staffing against CareFlow Forecast (\texttt{q90}) + OR-Tools MILP approval cut mean peak OPD wait by \textbf{87.2\%} (40.8 min $\rightarrow$ 5.2 min), eliminated all 24 ward bed overflow days (\textbf{-100\%}), and reduced unmet OPD slots from 421.6 to zero (Figure 5, Table 4).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{fig4_eval_backtest.png}
+\caption{Out-of-sample Pinball-90 loss comparison across Total, Department, and Ailment levels (Panel A) and 30-day historical surge backtest decision impact (Panel B).}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Operational Metric (30 Surge Days)} & \textbf{Static Staffing} & \textbf{CareFlow MILP} & \textbf{Impact} \\
+\midrule
+Mean Peak OPD Wait Time (Erlang-C) & 40.8 min & \textbf{5.2 min} & \textbf{-87.2\%} \\
+Ward Bed Overflow Days & 24 / 30 days & \textbf{0 / 30 days} & \textbf{-100.0\%} \\
+Total Unmet Bed Patient-Days & 356.7 & \textbf{0.0} & \textbf{-100.0\%} \\
+Total Unmet OPD Slots & 421.6 & \textbf{0.0} & \textbf{-100.0\%} \\
+\bottomrule
+\end{tabular}
+\caption{Simulated operational impact over 30 historical high-surge days.}
+\end{table}
+
+\subsection*{Target Adopters and Cost to Run}
+Target adopters are 200--500 bed Indian district hospitals, State National Health Mission (NHM) command centers, and secondary hospitals. Using lightweight LightGBM models, open-source OR-Tools CBC, and free Open-Meteo/IDSP feeds, the full containerized stack runs on a 2--4 vCPU, 4 GB RAM CPU instance without GPUs---\textbf{under \$30/month} in cloud hosting (or zero license cost on-premise).
+
+% ==============================================================================
+% G. TEAM PLAN
+% ==============================================================================
+\section*{G. Team Plan}
+\begin{itemize}
+  \item \textbf{ML \& Operations Research Lead} \textcolor{CareAmber}{\textit{[Insert Member 1 Name, Availability hrs/wk]}}: Leads time-series feature engineering, LightGBM Quantile + MinT/CQR reconciliation, TreeSHAP explainability, Erlang-C queueing, LOS cohort modeling, and OR-Tools MILP formulation.
+  \item \textbf{Full-Stack \& API Engineer} \textcolor{CareAmber}{\textit{[Insert Member 2 Name, Availability hrs/wk]}}: Owns FastAPI backend architecture, Constraint-Aware Scenario Copilot, Next.js + Recharts interactive dashboard, zero-PII CSV ingestion, and Docker deployment.
+  \item \textbf{Healthcare Domain \& Validation Lead} \textcolor{CareAmber}{\textit{[Insert Member 3 Name, Availability hrs/wk]}}: Owns IDSP syndromic mapping, NITI Aayog / UP CAG calibration, hospital stakeholder interviews, responsible AI compliance, and submission packaging.
+\end{itemize}
+All core prototype components are operational; weekly sprint reviews through 25 January will integrate hospital stakeholder feedback and finalize cloud deployment.
+
+% ==============================================================================
+% H. FUTURE PLAN: THE NEXT 90 DAYS
+% ==============================================================================
+\newpage
+\section*{H. Future Plan: The Next 90 Days}
+\begin{itemize}
+  \item \textbf{Days 1--30 (HIS Calibration \& Clinical Grounding):} Partner with 2--3 district or secondary hospitals to ingest anonymized aggregate daily OPD and bed-census CSVs (using CareFlow's zero-PII importer), replacing synthetic visit curves and validating ward-conversion constraints.
+  \item \textbf{Days 31--60 (Automated IDSP Parsers \& Labor Rules):} Add automated weekly NCDC IDSP PDF outbreak ingestion alongside the live Open-Meteo 14-day feed, and encode hospital-specific shift-fatigue and nurse-ratio constraints in OR-Tools.
+  \item \textbf{Days 61--90 (Shadow Operational Pilot):} Run a 30-day prospective shadow deployment generating morning operational briefs for OPD and nursing superintendents, supported by hospital IT/HMIS leads and clinical mentors.
+\end{itemize}
+\textbf{Measurable Day-90 Result:} Achieve $\ge 15\%$ reduction in 7-day forecast WAPE over existing hospital moving averages and $\ge 40\%$ reduction in simulated peak-hour OPD wait SLA breaches across shadow pilot weeks.
+
+% ==============================================================================
+% I. OUR OWN THINKING
+% ==============================================================================
+\section*{I. Our Own Thinking}
+Three empirical pivots shaped CareFlow after testing initial assumptions:
+\begin{enumerate}
+  \item \textbf{Rejected Flat Point Forecasting \& Over-Constrained Upper Quantiles:} Independent point forecasts broke hierarchy additivity, while forcing bottom-level 90th-percentile spreads to shrink to Total-level \texttt{q90} under-covered individual ailments (72.5\% P90 coverage). Combining \textbf{MinT-Shrink reconciliation} with \textbf{per-ailment CQR calibration} achieved both exact coherence and lower \texttt{Pinball-90} across Total (12.93), Department (5.27), and Ailment (3.87) levels.
+  \item \textbf{Rejected Arrival-vs-Bed Thresholds:} Comparing daily arrivals to beds missed multi-day bottlenecks. Incorporating \textbf{ailment admission rates and 10-day LOS cohorts} captured lagged \texttt{ICU\_HDU} and isolation bed pressure days after OPD spikes.
+  \item \textbf{Rejected Free-Form LLM Advice:} Delegating staffing to generative text risks hallucinated capacity math. Restricting NLP/LLM interaction to \textbf{constraint parameterization and TreeSHAP narration} while computing all rosters in \textbf{OR-Tools MILP} guarantees feasible, auditable recommendations.
+\end{enumerate}
+
+% ==============================================================================
+% J. AI-USE AND ORIGINALITY DECLARATION
+% ==============================================================================
+\section*{J. AI-Use and Originality Declaration}
+All code, mathematical pipelines, figures, and proposal prose were newly created by our team for MediQuest AI 2027. AI coding assistants were used to accelerate Python/TypeScript scaffolding, refine OR-Tools MILP formulation syntax, and polish prose clarity. Every quantitative benchmark, TreeSHAP attribution, Erlang-C metric, LOS conservation equation, and 30-day surge backtest figure was independently executed and verified via automated \texttt{pytest} tests and direct output inspection prior to inclusion. No prior hackathon submissions or restricted patient datasets were copied or reused.
+
+% ==============================================================================
+% K. REFERENCES
+% ==============================================================================
+\section*{K. References}
+\footnotesize\sloppy
+\begin{enumerate}[itemsep=1pt,topsep=2pt]
+  \item Open-Meteo Historical Weather \& Forecast APIs (CC BY 4.0): \url{https://open-meteo.com/en/docs/historical-weather-api}
+  \item National Centre for Disease Control (NCDC), India --- IDSP Weekly Outbreak Report, Week 25 (2026): \url{https://ncdc.mohfw.gov.in/uploads/weekly_outbreaks/2026/week25_1788856887.pdf}
+  \item NITI Aayog (2021). \textit{Best Practices in the Performance of District Hospitals in India}. Government of India.
+  \item Comptroller and Auditor General of India (CAG). \textit{Performance Audit of District Hospitals in Uttar Pradesh}.
+  \item Wickramasuriya, S. L., Athanasopoulos, G., \& Hyndman, R. J. (2019). Optimal Forecast Reconciliation for Hierarchical and Grouped Time Series Through Trace Minimization. \textit{JASA}, 114(526), 804--819.
+  \item Romano, Y., Patterson, E., \& Cand\`es, E. (2019). Conformalized Quantile Regression. \textit{NeurIPS}.
+  \item Rostami-Tabar, B., \& Hyndman, R. J. (2025). Hierarchical forecasting of emergency medical demand.
+  \item CDC NHAMCS Emergency Department Public-Use Files (\url{https://www.cdc.gov/nchs/nhamcs/}) \& NHS England KH03 Bed Availability Statistics.
+\end{enumerate}
+
+\end{document}

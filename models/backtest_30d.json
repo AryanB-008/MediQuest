@@ -1,0 +1,21 @@
+{
+  "surge_days_evaluated": 30,
+  "static_staffing": {
+    "mean_peak_opd_wait_min": 40.8,
+    "bed_overflow_days": 24,
+    "total_unmet_bed_patient_days": 356.7,
+    "total_unmet_opd_slots": 421.6
+  },
+  "careflow_milp_approved": {
+    "mean_peak_opd_wait_min": 5.2,
+    "bed_overflow_days": 0,
+    "total_unmet_bed_patient_days": 0.0,
+    "total_unmet_opd_slots": 0.0
+  },
+  "impact": {
+    "opd_wait_reduction_pct": 87.2,
+    "bed_overflow_days_reduction_pct": 100.0,
+    "unmet_bed_patient_days_reduction_pct": 100.0,
+    "unmet_opd_slots_reduction_pct": 100.0
+  }
+}
