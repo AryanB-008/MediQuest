@@ -156,6 +156,81 @@ export default function EvaluationPanel({ evaluation }: EvaluationPanelProps) {
         </div>
       </div>
 
+      {/* Horizon Breakdown & Per-Series Coverage */}
+      {(fcEval.by_horizon || fcEval.per_series) && (
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+          {fcEval.by_horizon && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 className="mb-1 text-sm font-semibold text-slate-900">
+                Multi-Horizon Skill Decay (Total Hospital: 1d → 14d)
+              </h3>
+              <p className="mb-3 text-xs text-slate-500">
+                Comparison of CareFlow MinT+CQR vs. baselines across forecast horizons.
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-slate-500">
+                      <th className="py-1.5 pr-3">Horizon</th>
+                      <th className="py-1.5 pr-3">Naive MAE</th>
+                      <th className="py-1.5 pr-3">CareFlow MAE</th>
+                      <th className="py-1.5 pr-3">Flat Pinball-90</th>
+                      <th className="py-1.5 pr-3">CareFlow Pinball-90</th>
+                      <th className="py-1.5">P90 Cov.</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {fcEval.by_horizon.map((h) => (
+                      <tr key={h.horizon_day}>
+                        <td className="py-1.5 pr-3 font-semibold text-slate-900">
+                          Day +{h.horizon_day}
+                        </td>
+                        <td className="py-1.5 pr-3 text-slate-500">{h.naive_mae}</td>
+                        <td className="py-1.5 pr-3 font-semibold text-indigo-700">
+                          {h.careflow_mae}
+                        </td>
+                        <td className="py-1.5 pr-3 text-slate-500">{h.flat_pinball_90}</td>
+                        <td className="py-1.5 pr-3 font-semibold text-emerald-700">
+                          {h.careflow_pinball_90}
+                        </td>
+                        <td className="py-1.5">{h.p90_coverage_pct}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {fcEval.per_series && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 className="mb-1 text-sm font-semibold text-slate-900">
+                Per-Series Surge Calibration (Departments &amp; IDSP Ailments)
+              </h3>
+              <p className="mb-3 text-xs text-slate-500">
+                Individual series MAE, Pinball-90 loss, and empirical 90% coverage.
+              </p>
+              <div className="grid max-h-48 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                {Object.entries(fcEval.per_series).map(([sName, stats]) => (
+                  <div
+                    key={sName}
+                    className="rounded-xl border border-slate-100 bg-slate-50 p-2.5 text-xs"
+                  >
+                    <div className="font-semibold text-slate-900">{sName.replaceAll("_", " ")}</div>
+                    <div className="mt-1 flex justify-between text-[11px] text-slate-600">
+                      <span>MAE: {stats.careflow_mae} (Naive {stats.naive_mae})</span>
+                      <span className="font-semibold text-indigo-700">
+                        PB90: {stats.careflow_pinball_90}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Data Provenance & Governance */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="mb-3 flex items-center gap-2">

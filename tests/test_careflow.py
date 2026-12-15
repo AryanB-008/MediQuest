@@ -128,7 +128,14 @@ def test_fastapi_endpoints():
         assert r_eval.status_code == 200
         ev = r_eval.json()
         assert len(ev["forecasting_evaluation"]["comparison"]) == 3
+        assert len(ev["forecasting_evaluation"].get("by_horizon", [])) >= 3
+        assert len(ev["forecasting_evaluation"].get("per_series", {})) == 10
         assert ev["surge_backtest_30d"]["surge_days_evaluated"] == 30
+
+        # City profile switch endpoint (e.g., Delhi)
+        r_city = client.post("/api/config/city", json={"city_key": "delhi"})
+        assert r_city.status_code == 200
+        assert r_city.json()["city_key"] == "delhi"
 
         # Capacity override endpoint
         r_cfg = client.post(

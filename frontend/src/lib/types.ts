@@ -165,6 +165,8 @@ export interface OverviewResponse {
       city: string;
       state: string;
     };
+    city_key?: string;
+    available_cities?: Record<string, string>;
     dataset_mode?: string;
     capacity_config?: CapacityConfig;
     departments: Record<string, string>;
@@ -256,6 +258,24 @@ export interface EvaluationResponse {
       seasonal_naive: ModelMetrics;
       standard_flat_lgbm: ModelMetrics;
       careflow_hierarchical_quantile: ModelMetrics;
+    }>;
+    per_series?: Record<
+      string,
+      {
+        naive_mae: number;
+        careflow_mae: number;
+        careflow_pinball_90: number;
+        p90_coverage_pct: number;
+      }
+    >;
+    by_horizon?: Array<{
+      horizon_day: number;
+      naive_mae: number;
+      flat_mae: number;
+      careflow_mae: number;
+      flat_pinball_90: number;
+      careflow_pinball_90: number;
+      p90_coverage_pct: number;
     }>;
   };
   surge_backtest_30d: {

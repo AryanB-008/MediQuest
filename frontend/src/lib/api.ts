@@ -66,6 +66,15 @@ export async function updateCapacityConfig(config: CapacityConfig): Promise<void
   if (!res.ok) throw new Error(`Capacity update failed: ${res.status}`);
 }
 
+export async function updateCityProfile(cityKey: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/config/city`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ city_key: cityKey }),
+  });
+  if (!res.ok) throw new Error(`City switch failed: ${res.status}`);
+}
+
 export async function uploadAggregateCsv(csvText: string, datasetLabel?: string): Promise<void> {
   const res = await fetch(`${API_BASE}/api/data/upload-csv`, {
     method: "POST",

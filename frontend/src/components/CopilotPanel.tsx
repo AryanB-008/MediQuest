@@ -1,7 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Bot, Send, SlidersHorizontal, Sparkles } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { queryCopilot } from "@/lib/api";
 import type { CopilotResponse } from "@/lib/types";
 
@@ -41,6 +50,18 @@ export default function CopilotPanel({ horizonDays, selectedQuantile }: CopilotP
       setLoading(false);
     }
   };
+
+  const scenarioChartData = useMemo(() => {
+    if (!result) return [];
+    return result.capacity_before.days.map((bDay, idx) => {
+      const aDay = result.capacity_after.days[idx] || bDay;
+      return {
+        label: `${bDay.date.slice(5)} (${bDay.day_name})`,
+        waitBefore: bDay.summary.peak_dept_wait_minutes,
+        waitAfter: aDay.summary.peak_dept_wait_minutes,
+      };
+    });
+  }, [result]);
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -196,6 +217,71 @@ export default function CopilotPanel({ horizonDays, selectedQuantile }: CopilotP
                 ₹{result.milp_plan.total_estimated_cost_inr.toLocaleString("en-IN")} (
                 {result.milp_plan.action_cards.length} actions)
               </div>
+            </div>
+          </div>
+
+          {/* Scenario Wait Chart & SHAP Drivers */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+              <div className="mb-2 text-xs font-semibold text-slate-800">
+                Scenario Peak OPD Wait: Unmitigated vs. MILP Plan (min)
+              </div>
+              <div className="h-48 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={scenarioChartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                    <XAxis dataKey="label" tick={{ fontSize: 10 }} />
+                    <YAxis unit="m" tick={{ fontSize: 10 }} />
+                    <Tooltip
+                      formatter={(v, name) => [
+                        `${v} min`,
+                        name === "waitBefore" ? "Unmitigated Shock" : "MILP Mitigated",
+                      ]}
+                    />
+                    <Bar dataKey="waitBefore" fill="#fb7185" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="waitAfter" fill="#10b981" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+              <div className="mb-2 text-xs font-semibold text-slate-800">
+                Peak Day ({result.peak_day.date}) TreeSHAP Attribution &amp; Top Actions
+              </div>
+              <div className="space-y-2">
+                {result.peak_day.shap_drivers.slice(0, 4).map((g) => (
+                  <div key={g.driver}>
+                    <div className="flex justify-between text-[11px]">
+                      <span className="font-medium text-slate-700">{g.driver}</span>
+                      <span className="font-semibold text-indigo-700">
+                        {g.share_pct}% ({g.shap_visits >= 0 ? "+" : ""}
+                        {g.shap_visits})
+                      </span>
+                    </div>
+                    <div className="mt-0.5 h-1.5 w-full rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-indigo-600"
+                        style={{ width: `${Math.min(100, Math.max(5, g.share_pct))}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {result.milp_plan.action_cards.length > 0 && (
+                <div className="mt-3 border-t border-slate-100 pt-2">
+                  <div className="text-[11px] font-semibold text-slate-600">
+                    Top Prescriptive Actions:
+                  </div>
+                  <ul className="mt-1 space-y-1 text-[11px] text-slate-700">
+                    {result.milp_plan.action_cards.slice(0, 3).map((c) => (
+                      <li key={c.card_id}>
+                        • <span className="font-medium">{c.date}:</span> {c.title}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
         </div>

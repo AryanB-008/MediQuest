@@ -187,30 +187,7 @@ export default function ApprovalCardsPanel({
             {cards.map((card) => {
               const isApproved = approvedSet.has(card.card_id);
               const badge = badgeForCategory(card.category);
-              const handleExportPlan = () => {
-    const selectedCards = cards.filter((c) => approvedSet.has(c.card_id));
-    const brief = {
-      generated_at: new Date().toISOString(),
-      peak_forecast_date: peakForecastDate,
-      approved_actions_count: selectedCards.length,
-      approved_estimated_cost_inr: approvedCostInr,
-      kpi_impact: {
-        baseline: baselineKpis,
-        after_approval: approvedKpis,
-      },
-      shap_root_cause_drivers: shapDrivers,
-      approved_action_cards: selectedCards,
-    };
-    const blob = new Blob([JSON.stringify(brief, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `careflow-approved-plan-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  return (
+              return (
                 <button
                   key={card.card_id}
                   onClick={() => onToggleCard(card.card_id)}
@@ -275,30 +252,7 @@ export default function ApprovalCardsPanel({
         <div className="space-y-3.5">
           {shapDrivers.map((drv) => {
             const positive = drv.shap_visits >= 0;
-            const handleExportPlan = () => {
-    const selectedCards = cards.filter((c) => approvedSet.has(c.card_id));
-    const brief = {
-      generated_at: new Date().toISOString(),
-      peak_forecast_date: peakForecastDate,
-      approved_actions_count: selectedCards.length,
-      approved_estimated_cost_inr: approvedCostInr,
-      kpi_impact: {
-        baseline: baselineKpis,
-        after_approval: approvedKpis,
-      },
-      shap_root_cause_drivers: shapDrivers,
-      approved_action_cards: selectedCards,
-    };
-    const blob = new Blob([JSON.stringify(brief, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `careflow-approved-plan-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  return (
+            return (
               <div key={drv.driver}>
                 <div className="mb-1 flex items-center justify-between text-xs">
                   <span className="font-medium text-slate-800">{drv.driver}</span>

@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Download, RotateCcw, Settings2, ShieldCheck, Upload, X } from "lucide-react";
+import React, { useState } from "react";
+import { Download, Globe, RotateCcw, Settings2, ShieldCheck, Upload, X } from "lucide-react";
 import {
   API_BASE,
   resetToReferenceData,
   updateCapacityConfig,
+  updateCityProfile,
   uploadAggregateCsv,
 } from "@/lib/api";
 import type { CapacityConfig, OverviewResponse } from "@/lib/types";
@@ -23,20 +24,19 @@ export default function HospitalConfigModal({
   metadata,
   onApplied,
 }: HospitalConfigModalProps) {
-  const [doctors, setDoctors] = useState<Record<string, number>>({});
-  const [wardBeds, setWardBeds] = useState<Record<string, number>>({});
-  const [floatPool, setFloatPool] = useState<number>(8);
+  const [doctors, setDoctors] = useState<Record<string, number>>(
+    () => ({ ...(metadata.capacity_config?.doctors ?? {}) })
+  );
+  const [wardBeds, setWardBeds] = useState<Record<string, number>>(
+    () => ({ ...(metadata.capacity_config?.ward_beds ?? {}) })
+  );
+  const [floatPool, setFloatPool] = useState<number>(
+    () => metadata.capacity_config?.float_nurses_pool ?? 8
+  );
+  const [cityKey, setCityKey] = useState<string>(() => metadata.city_key ?? "lucknow");
   const [saving, setSaving] = useState(false);
   const [csvError, setCsvError] = useState<string | null>(null);
   const [csvSuccess, setCsvSuccess] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (metadata.capacity_config) {
-      setDoctors({ ...metadata.capacity_config.doctors });
-      setWardBeds({ ...metadata.capacity_config.ward_beds });
-      setFloatPool(metadata.capacity_config.float_nurses_pool);
-    }
-  }, [metadata, open]);
 
   if (!open) return null;
 
@@ -50,6 +50,9 @@ export default function HospitalConfigModal({
         float_nurses_pool: floatPool,
       };
       await updateCapacityConfig(cfg);
+      if (cityKey && cityKey !== metadata.city_key) {
+        await updateCityProfile(cityKey);
+      }
       onApplied();
       onClose();
     } catch (e) {
@@ -113,8 +116,33 @@ export default function HospitalConfigModal({
           </button>
         </div>
 
-        {/* Section 1: Doctor & Bed Configuration */}
+        {/* Section 1: City Weather Profile + Doctor & Bed Configuration */}
         <div className="space-y-4">
+          {metadata.available_cities && (
+            <div>
+              <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <Globe className="h-3.5 w-3.5 text-indigo-600" />
+                Live Open-Meteo Regional Weather &amp; AQI Feed
+              </h3>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {Object.entries(metadata.available_cities).map(([ck, label]) => (
+                  <button
+                    key={ck}
+                    type="button"
+                    onClick={() => setCityKey(ck)}
+                    className={`rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
+                      cityKey === ck
+                        ? "border-indigo-500 bg-indigo-50 text-indigo-900"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div>
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
               Baseline OPD Doctors &amp; Float Pool

@@ -1,18 +1,46 @@
 """Core domain configuration for CareFlow (Indian District Hospital Operations)."""
 
 from dataclasses import dataclass
-from typing import Dict, List
+from typing import Any, Dict, List
 
 
-# Lucknow, Uttar Pradesh (matches UP CAG audit & NITI Aayog district hospital context)
-HOSPITAL_LOCATION = {
-    "name": "District Civil Hospital (Lucknow Reference Profile)",
-    "city": "Lucknow",
-    "state": "Uttar Pradesh",
-    "latitude": 26.8467,
-    "longitude": 80.9462,
-    "timezone": "Asia/Kolkata",
+# Reference Hospital Profiles across Indian Regions (Open-Meteo live forecast coordinates)
+CITY_PROFILES: Dict[str, Dict[str, Any]] = {
+    "lucknow": {
+        "name": "District Civil Hospital (Lucknow Reference Profile)",
+        "city": "Lucknow",
+        "state": "Uttar Pradesh",
+        "latitude": 26.8467,
+        "longitude": 80.9462,
+        "timezone": "Asia/Kolkata",
+    },
+    "delhi": {
+        "name": "Metro Secondary Hospital (New Delhi Pollution Profile)",
+        "city": "New Delhi",
+        "state": "Delhi NCR",
+        "latitude": 28.6139,
+        "longitude": 77.2090,
+        "timezone": "Asia/Kolkata",
+    },
+    "mumbai": {
+        "name": "Coastal General Hospital (Mumbai Monsoon Profile)",
+        "city": "Mumbai",
+        "state": "Maharashtra",
+        "latitude": 19.0760,
+        "longitude": 72.8777,
+        "timezone": "Asia/Kolkata",
+    },
+    "bengaluru": {
+        "name": "Urban Referral Hospital (Bengaluru Profile)",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "latitude": 12.9716,
+        "longitude": 77.5946,
+        "timezone": "Asia/Kolkata",
+    },
 }
+
+HOSPITAL_LOCATION = CITY_PROFILES["lucknow"]
 
 DEPARTMENTS: List[str] = ["GenMed", "Pediatrics", "Ortho_Trauma"]
 

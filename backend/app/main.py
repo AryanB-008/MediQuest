@@ -18,6 +18,7 @@ from .capacity_engine import simulate_capacity_horizon
 from .config import (
     AILMENT_PROFILES,
     AILMENTS,
+    CITY_PROFILES,
     DEPARTMENT_LABELS,
     DEPARTMENTS,
     HIERARCHY_TREE,
@@ -104,6 +105,7 @@ async def lifespan(app: FastAPI):
     STATE["forecaster"] = forecaster
     STATE["backtest_report"] = backtest_report
     STATE["capacity_config"] = _default_capacity_config()
+    STATE["city_key"] = "lucknow"
     STATE["dataset_mode"] = "Reference District Hospital Profile (Lucknow)"
     yield
 
@@ -147,12 +149,18 @@ class CsvUploadRequest(BaseModel):
     dataset_label: Optional[str] = None
 
 
+class CityProfileRequest(BaseModel):
+    city_key: str = Field(..., pattern="^(lucknow|delhi|mumbai|bengaluru)$")
+
+
 @app.get("/api/health")
 def health() -> Dict[str, Any]:
     ops_df = STATE["ops_df"]
+    city_key = STATE.get("city_key", "lucknow")
     return {
         "status": "ok",
-        "hospital": HOSPITAL_LOCATION,
+        "hospital": CITY_PROFILES.get(city_key, HOSPITAL_LOCATION),
+        "city_key": city_key,
         "dataset_mode": STATE["dataset_mode"],
         "dataset_days": len(ops_df),
         "date_range": {
@@ -217,8 +225,13 @@ def get_overview(
             }
         )
 
+    city_key = STATE.get("city_key", "lucknow")
     metadata = {
-        "hospital": HOSPITAL_LOCATION,
+        "hospital": CITY_PROFILES.get(city_key, HOSPITAL_LOCATION),
+        "city_key": city_key,
+        "available_cities": {
+            k: f"{v['city']}, {v['state']}" for k, v in CITY_PROFILES.items()
+        },
         "dataset_mode": STATE["dataset_mode"],
         "capacity_config": cap_cfg,
         "departments": {d: DEPARTMENT_LABELS[d] for d in DEPARTMENTS},
@@ -277,6 +290,23 @@ def update_capacity_config(req: CapacityConfigRequest) -> Dict[str, Any]:
     return {"status": "updated", "capacity_config": STATE["capacity_config"]}
 
 
+@app.post("/api/config/city")
+def update_city_profile(req: CityProfileRequest) -> Dict[str, Any]:
+    ck = req.city_key.lower()
+    live_w = fetch_open_meteo_future_forecast(horizon_days=MAX_FORECAST_HORIZON, city_key=ck)
+    STATE["city_key"] = ck
+    STATE["live_weather_df"] = live_w
+    prof = CITY_PROFILES[ck]
+    if "Reference" in str(STATE.get("dataset_mode", "")):
+        STATE["dataset_mode"] = f"Reference Hospital Profile ({prof['city']}, {prof['state']})"
+    return {
+        "status": "updated",
+        "city_key": ck,
+        "hospital": prof,
+        "live_weather_feed_active": live_w is not None,
+    }
+
+
 @app.post("/api/data/upload-csv")
 def upload_aggregate_csv(req: CsvUploadRequest) -> Dict[str, Any]:
     try:
@@ -306,6 +336,8 @@ def reset_to_reference_data() -> Dict[str, Any]:
     STATE["ops_df"] = STATE["default_ops_df"]
     STATE["cohorts_df"] = STATE["default_cohorts_df"]
     STATE["capacity_config"] = _default_capacity_config()
+    STATE["city_key"] = "lucknow"
+    STATE["live_weather_df"] = fetch_open_meteo_future_forecast(horizon_days=MAX_FORECAST_HORIZON, city_key="lucknow")
     STATE["dataset_mode"] = "Reference District Hospital Profile (Lucknow)"
     return {"status": "reset", "dataset_mode": STATE["dataset_mode"]}
 

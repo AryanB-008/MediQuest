@@ -15,6 +15,7 @@ import requests
 from .config import (
     AILMENT_PROFILES,
     AILMENTS,
+    CITY_PROFILES,
     DEPARTMENTS,
     HIERARCHY_TREE,
     HOSPITAL_LOCATION,
@@ -366,13 +367,16 @@ def generate_synthetic_hospital_operations(
 def fetch_open_meteo_future_forecast(
     horizon_days: int = 14,
     force_refresh: bool = False,
+    city_key: str = "lucknow",
 ) -> Optional[pd.DataFrame]:
     """
-    Fetch live 14-day weather & air-quality forecast for Lucknow from Open-Meteo Forecast APIs.
-    Caches locally for 6 hours in data/raw/lucknow_forecast_14d.csv and falls back cleanly if offline.
+    Fetch live 14-day weather & air-quality forecast for a selected Indian city profile
+    from Open-Meteo Forecast APIs. Caches locally for 6 hours and falls back cleanly if offline.
     """
     DATA_RAW_DIR.mkdir(parents=True, exist_ok=True)
-    cache_path = DATA_RAW_DIR / "lucknow_forecast_14d.csv"
+    safe_city = city_key.lower() if city_key.lower() in CITY_PROFILES else "lucknow"
+    profile = CITY_PROFILES[safe_city]
+    cache_path = DATA_RAW_DIR / f"{safe_city}_forecast_14d.csv"
 
     if cache_path.exists() and not force_refresh:
         try:
@@ -384,8 +388,8 @@ def fetch_open_meteo_future_forecast(
         except Exception:
             pass
 
-    lat = HOSPITAL_LOCATION["latitude"]
-    lon = HOSPITAL_LOCATION["longitude"]
+    lat = profile["latitude"]
+    lon = profile["longitude"]
     days_req = max(1, min(int(horizon_days), 16))
 
     try:

@@ -504,6 +504,31 @@ class CareFlowForecaster:
                 "p90_coverage_pct": round(float(100.0 * np.mean(y_true_all[:, s_idx] <= rec_q[0.90][:, s_idx])), 1),
             }
 
+        # Horizon breakdown (Days 1, 3, 7, 14) on Total Hospital
+        h_vec = series_X["Total"]["horizon"].to_numpy(dtype=int)
+        by_horizon = []
+        for h_day in (1, 3, 7, 14):
+            mask = h_vec == h_day
+            if not np.any(mask):
+                continue
+            yt_h = y_true_all[mask, 0]
+            nv_h = naive_all[mask, 0]
+            fl_50_h = base_q[0.50][mask, 0]
+            fl_90_h = flat_90[mask, 0]
+            cf_50_h = rec_q[0.50][mask, 0]
+            cf_90_h = rec_q[0.90][mask, 0]
+            by_horizon.append(
+                {
+                    "horizon_day": h_day,
+                    "naive_mae": round(float(np.mean(np.abs(yt_h - nv_h))), 2),
+                    "flat_mae": round(float(np.mean(np.abs(yt_h - fl_50_h))), 2),
+                    "careflow_mae": round(float(np.mean(np.abs(yt_h - cf_50_h))), 2),
+                    "flat_pinball_90": round(pinball_loss(yt_h, fl_90_h, 0.90), 2),
+                    "careflow_pinball_90": round(pinball_loss(yt_h, cf_90_h, 0.90), 2),
+                    "p90_coverage_pct": round(float(100.0 * np.mean(yt_h <= cf_90_h)), 1),
+                }
+            )
+
         return {
             "split": {
                 "train_end": self.train_end_date,
@@ -515,6 +540,7 @@ class CareFlowForecaster:
             },
             "comparison": comparison,
             "per_series": per_series,
+            "by_horizon": by_horizon,
         }
 
     def forecast_horizon(

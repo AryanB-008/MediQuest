@@ -19,6 +19,7 @@ import CopilotPanel from "@/components/CopilotPanel";
 import EvaluationPanel from "@/components/EvaluationPanel";
 import ForecastChart from "@/components/ForecastChart";
 import HospitalConfigModal from "@/components/HospitalConfigModal";
+import WarningsTimeline from "@/components/WarningsTimeline";
 import { fetchEvaluation, fetchOverview, simulatePlan } from "@/lib/api";
 import type {
   CapacityHorizonResult,
@@ -54,7 +55,6 @@ export default function CareFlowDashboard() {
       ]);
       setOverview(ov);
       setEvaluation(ev);
-      // Start with baseline (0 cards approved) so admin can see shortages & click Approve!
       setApprovedIds([]);
       setApprovedCapacity(ov.capacity_baseline);
       setApprovedCostInr(0);
@@ -70,8 +70,32 @@ export default function CareFlowDashboard() {
   }, [horizon, quantile]);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    let active = true;
+    Promise.all([fetchOverview(horizon, quantile), fetchEvaluation()])
+      .then(([ov, ev]) => {
+        if (!active) return;
+        setOverview(ov);
+        setEvaluation(ev);
+        setApprovedIds([]);
+        setApprovedCapacity(ov.capacity_baseline);
+        setApprovedCostInr(0);
+        setError(null);
+      })
+      .catch((e) => {
+        if (!active) return;
+        setError(
+          e instanceof Error
+            ? e.message
+            : "Unable to connect to CareFlow FastAPI backend at http://localhost:8000"
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [horizon, quantile]);
 
   const runSimulation = useCallback(
     async (nextIds: string[]) => {
@@ -387,6 +411,12 @@ export default function CareFlowDashboard() {
                     peakForecastDate={peakShapInfo.date}
                     isSimulating={simulating}
                   />
+
+                  <WarningsTimeline
+                    baseline={overview.capacity_baseline}
+                    mitigated={activeCap}
+                    metadata={overview.metadata}
+                  />
                 </div>
               )}
 
@@ -398,12 +428,14 @@ export default function CareFlowDashboard() {
                 <EvaluationPanel evaluation={evaluation} />
               )}
 
-              <HospitalConfigModal
-                open={configOpen}
-                onClose={() => setConfigOpen(false)}
-                metadata={overview.metadata}
-                onApplied={loadData}
-              />
+              {configOpen && (
+                <HospitalConfigModal
+                  open={configOpen}
+                  onClose={() => setConfigOpen(false)}
+                  metadata={overview.metadata}
+                  onApplied={loadData}
+                />
+              )}
             </>
           )
         )}

@@ -146,7 +146,7 @@ export default function CapacityCharts({
             </p>
           </div>
           <div className="flex flex-wrap gap-1">
-            {Object.entries(metadata.wards).map(([k, w]) => (
+            {Object.entries(metadata.wards).map(([k]) => (
               <button
                 key={k}
                 onClick={() => setSelectedWard(k)}
